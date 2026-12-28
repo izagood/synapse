@@ -63,11 +63,11 @@ jobs:
         include:
           # Apple Silicon 네이티브, Intel은 같은 arm 러너에서 교차 컴파일한다
           # (종전 universal 빌드도 이 러너에서 x86_64를 함께 빌드해 왔으므로 검증된 경로다).
-          - os: macos-14
+          - os: macos-15
             args: --target aarch64-apple-darwin
             rust_targets: aarch64-apple-darwin
             artifact_note: macOS(Apple Silicon)용 설치 파일(_aarch64.dmg)입니다.
-          - os: macos-14
+          - os: macos-15
             args: --target x86_64-apple-darwin
             rust_targets: x86_64-apple-darwin
             artifact_note: macOS(Intel)용 설치 파일(_x64.dmg)입니다.

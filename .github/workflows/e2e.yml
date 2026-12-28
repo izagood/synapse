@@ -34,9 +34,9 @@ jobs:
 
   # macOS: webkit 전용. Playwright webkit 은 WKWebView 에 가장 가까운 엔진이라,
   # macOS 배포에서만 나던 embed 핸드셰이크(e.source==null) 류 회귀를 릴리즈 전에
-  # 잡는 마지막 관문이다. (ci.yml 과 동일하게 macos-14 = Apple Silicon)
+  # 잡는 마지막 관문이다. (ci.yml 과 동일하게 macos-15 = Apple Silicon)
   e2e-macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6

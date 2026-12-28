@@ -83,7 +83,7 @@ PR 에서만 실행).
 
 - `e2e-linux` (ubuntu): chromium + webkit. `npx playwright install --with-deps` 로
   시스템 의존성까지 설치한다.
-- `e2e-macos` (macos-14): webkit 전용 — WKWebView 에 가장 가까운 엔진으로, macOS
+- `e2e-macos` (macos-15): webkit 전용 — WKWebView 에 가장 가까운 엔진으로, macOS
   배포에서만 나던 핸드셰이크 회귀를 잡는 마지막 관문.
 
 ## 다음 단계 (선택)

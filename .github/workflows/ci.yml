@@ -99,9 +99,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             args: --target aarch64-apple-darwin
             rust_targets: aarch64-apple-darwin
+          # Intel 은 릴리스와 같이 arm 러너에서 교차 컴파일한다.
+          - os: macos-15
+            args: --target x86_64-apple-darwin
+            rust_targets: x86_64-apple-darwin
           - os: windows-latest
             args: ""
             rust_targets: ""
