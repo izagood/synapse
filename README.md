@@ -72,8 +72,19 @@ If a release installer is not available, build from source.
 git clone https://github.com/izagood/synapse.git
 cd synapse
 npm install
+
+# Build the MCP server that the app bundles (needed once, and again after it changes)
+triple="$(rustc -vV | sed -n 's/^host: //p')"
+cargo build --manifest-path crates/synapse-mcp/Cargo.toml --release --target "$triple"
+mkdir -p src-tauri/binaries
+cp "crates/synapse-mcp/target/$triple/release/synapse-mcp" "src-tauri/binaries/synapse-mcp-$triple"
+
 npm run tauri dev
 ```
+
+Without the MCP server binary in `src-tauri/binaries/`, the desktop app does not
+compile. On Windows, run these commands in Git Bash and add `.exe` to both file
+names in the `cp` line. The [required tools](#development) are listed below.
 
 Then:
 
@@ -88,8 +99,12 @@ Then:
 ### Workspaces
 
 A workspace is a normal folder on your computer. Synapse does not require a vault
-setup step and does not create a Synapse-specific config directory inside the
-workspace.
+setup step. It adds only these files to a local workspace:
+
+- `.mcp.json` — written when you open the workspace, so that AI agents started in
+  that folder can reach Synapse's MCP server. Existing entries are kept, and
+  Synapse adds the file to the workspace's `.gitignore`.
+- `.synapse/draw/` — created when you draw on a PDF. It holds the drawings.
 
 Use the start screen to open a folder, reopen a recent folder, or clone an
 existing GitHub repository.
@@ -190,7 +205,7 @@ Run the browser UI with mock IPC:
 npm run dev
 ```
 
-Run the desktop app:
+Run the desktop app (build the MCP server first, as in [Quick Start](#quick-start)):
 
 ```bash
 npm run tauri dev
@@ -205,7 +220,7 @@ npm test
 npm run build
 ```
 
-Run GUI-independent Rust core checks:
+Run GUI-independent Rust checks (the same commands work in `crates/synapse-mcp`):
 
 ```bash
 cd crates/synapse-core
@@ -216,16 +231,21 @@ cargo test
 
 ## Building
 
-Build a desktop bundle:
+Build the MCP server first, as in [Quick Start](#quick-start). Then build a
+desktop bundle:
 
 ```bash
-npm run tauri build
+npm run tauri build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
+
+The `--config` option skips the updater files, which need the
+`TAURI_SIGNING_PRIVATE_KEY` signing key. Leave it out when you have the key.
 
 GitHub sync requires a GitHub OAuth App client ID at build time:
 
 ```bash
-SYNAPSE_GITHUB_CLIENT_ID=<client_id> npm run tauri build
+SYNAPSE_GITHUB_CLIENT_ID=<client_id> npm run tauri build -- \
+  --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
 Create the OAuth App in GitHub Developer settings and enable Device Flow. The
@@ -241,6 +261,7 @@ synapse/
 ├── src/                  # React frontend
 ├── src-tauri/            # Tauri desktop shell and command layer
 ├── crates/synapse-core/  # GUI-independent Rust core logic
+├── crates/synapse-mcp/   # MCP server for AI agents, bundled with the app
 ├── docs/                 # Requirements, architecture, packaging, plans
 └── .github/workflows/    # CI and desktop release workflows
 ```
@@ -260,7 +281,6 @@ Important frontend areas:
 The MVP is complete and development continues feature by feature. Planned
 work includes:
 
-- Wiki-link rendering and click navigation inside the editor.
 - Save-triggered (event-based) sync in addition to interval sync.
 - Searchable settings screen.
 - Linux release packaging (AppImage/.deb).
@@ -292,8 +312,7 @@ easier to act on. Two templates are provided under
 > most comfortable with — English, 한국어, 日本語, etc. Maintainers will translate
 > as needed; don't let language be a barrier to reporting.
 
-For open-ended questions or design debate, start a
-[Discussion](https://github.com/izagood/synapse/discussions) instead.
+For open-ended questions or design debate, use the change request template too.
 
 ### Pull requests
 
